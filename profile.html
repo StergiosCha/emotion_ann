@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEDEA — Annotator Profile</title>
+<style>
+:root{--bg:#faf9f7;--card:#fff;--ink:#1f2430;--mut:#6b7280;--line:#e5e7eb;--accent:#374151}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--accent);color:#fff;padding:14px 18px}header h1{margin:0;font-size:18px}
+main{max-width:640px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+label.q{display:block;margin:16px 0 6px;font-weight:600}
+label.q small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+input[type=text],input[type=number],select{width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:7px;font-size:15px;font-family:inherit}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.opt{padding:7px 12px;border:1px solid var(--line);border-radius:7px;cursor:pointer;font-size:14px}
+.opt input{margin-right:6px}
+.opt.on{background:#eef2ff;border-color:var(--accent);font-weight:600}
+button{margin-top:22px;padding:11px 20px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+button:hover{opacity:.92}
+.note{color:var(--mut);font-size:13px;margin-top:14px}
+.done{color:#166534;font-weight:600;margin-left:12px}
+</style></head><body>
+<header><h1>MEDEA — Annotator Profile (fill once)</h1></header>
+<main><div class="card">
+<p class="note">One short form per annotator, for reporting annotator background. Use the <b>same name</b> here as in the annotation tool so your ratings and profile can be linked.</p>
+
+<label class="q">Name / annotator ID <small>exactly as in the annotation tool</small></label>
+<input type="text" id="name" autocomplete="off">
+
+<label class="q">Age</label>
+<input type="number" id="age" min="0" max="120">
+
+<label class="q">Gender</label>
+<div class="opts" data-radio="gender">
+  <label class="opt"><input type="radio" name="gender" value="female">Female</label>
+  <label class="opt"><input type="radio" name="gender" value="male">Male</label>
+  <label class="opt"><input type="radio" name="gender" value="nonbinary">Non-binary</label>
+  <label class="opt"><input type="radio" name="gender" value="na">Prefer not to say</label>
+  <label class="opt"><input type="radio" name="gender" value="self">Self-describe</label>
+</div>
+<input type="text" id="gender_self" placeholder="(self-describe)" style="margin-top:8px;display:none">
+
+<label class="q">Native language(s)</label>
+<input type="text" id="native" placeholder="e.g. Greek, English">
+
+<label class="q">Classical languages you read <small>select all that apply</small></label>
+<div class="opts">
+  <label class="opt"><input type="checkbox" class="lang" value="ancient_greek">Ancient Greek</label>
+  <label class="opt"><input type="checkbox" class="lang" value="latin">Latin</label>
+  <label class="opt"><input type="checkbox" class="lang" value="classical_chinese">Classical Chinese</label>
+  <label class="opt"><input type="checkbox" class="lang" value="other">Other</label>
+</div>
+
+<label class="q">Level of classical training</label>
+<div class="opts" data-radio="level">
+  <label class="opt"><input type="radio" name="level" value="undergrad">Undergraduate</label>
+  <label class="opt"><input type="radio" name="level" value="masters">Master's</label>
+  <label class="opt"><input type="radio" name="level" value="phd_student">PhD student</label>
+  <label class="opt"><input type="radio" name="level" value="phd">PhD</label>
+  <label class="opt"><input type="radio" name="level" value="postdoc">Postdoc</label>
+  <label class="opt"><input type="radio" name="level" value="faculty">Faculty</label>
+</div>
+
+<label class="q">Years of formal study of classical languages</label>
+<input type="number" id="years" min="0" max="80">
+
+<label class="q">Highest education completed</label>
+<div class="opts" data-radio="edu">
+  <label class="opt"><input type="radio" name="edu" value="ba">Bachelor's</label>
+  <label class="opt"><input type="radio" name="edu" value="ma">Master's</label>
+  <label class="opt"><input type="radio" name="edu" value="phd">Doctorate</label>
+  <label class="opt"><input type="radio" name="edu" value="other">Other</label>
+</div>
+
+<label class="q">Field / discipline <small>e.g. Classics, Linguistics, Sinology</small></label>
+<input type="text" id="field">
+
+<label class="q">Current role / position <small>optional</small></label>
+<input type="text" id="role">
+
+<div><button id="btn" onclick="submitProfile()">Submit profile</button><span id="done" class="done"></span></div>
+<p class="note">Submits to the study's central sheet. Nothing else is stored.</p>
+</div></main>
+<script>
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbxxr9y4KAZ6d6FJaotNobch_Giepexlcu2-IfjuflGiwjV_AtjhA9dRs7UGE98K_HL5/exec";
+document.querySelectorAll('.opts').forEach(g=>g.addEventListener('change',()=>{
+  g.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on', o.querySelector('input').checked));
+}));
+document.querySelectorAll('input[name=gender]').forEach(r=>r.addEventListener('change',()=>{
+  document.getElementById('gender_self').style.display = (document.querySelector('input[name=gender]:checked')||{}).value==='self'?'block':'none';
+}));
+function val(sel){const el=document.querySelector(sel+':checked');return el?el.value:'';}
+function submitProfile(){
+  const name=document.getElementById('name').value.trim();
+  if(!name){ alert('Please enter your name / annotator ID.'); return; }
+  const langs=[...document.querySelectorAll('.lang:checked')].map(c=>c.value).join(';');
+  let gender=val('input[name=gender]'); if(gender==='self') gender='self:'+document.getElementById('gender_self').value.trim();
+  const out={form:'profile', annotator:name, age:document.getElementById('age').value,
+    gender:gender, native:document.getElementById('native').value.trim(), classical_languages:langs,
+    level:val('input[name=level]'), years_study:document.getElementById('years').value,
+    education:val('input[name=edu]'), field:document.getElementById('field').value.trim(),
+    role:document.getElementById('role').value.trim()};
+  const btn=document.getElementById('btn'); btn.textContent='submitting…';
+  fetch(ENDPOINT,{method:'POST',mode:'no-cors',body:JSON.stringify(out)})
+    .then(()=>{btn.textContent='Submit profile';document.getElementById('done').textContent='submitted ✓';})
+    .catch(()=>{btn.textContent='failed';});
+}
+</script></body></html>
